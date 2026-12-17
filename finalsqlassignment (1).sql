@@ -13,7 +13,7 @@ select round(avg( warehousetohome)) as Rounded_mean from customer_churn;
 
 SET SQL_SAFE_UPDATES = 0;
 update customer_churn
-set warehousetohome=16s
+set warehousetohome=16
 where warehousetohome is null;
 SET SQL_SAFE_UPDATES = 1;
 
@@ -167,7 +167,11 @@ from customer_churn;
 SET SQL_SAFE_UPDATES = 0;
 update customer_churn
 set PreferredPaymentMode="Cash on Delivery"
-where PreferredPaymentMode="COD" or PreferredPaymentMode="CC";
+where PreferredPaymentMode="COD";
+
+update customer_churn
+set PreferredPaymentMode="Credit Card"
+where PreferredPaymentMode="CC";
 SET SQL_SAFE_UPDATES = 1;
 
 select distinct PreferredPaymentMode
@@ -202,7 +206,7 @@ set ComplaintReceived=
   SET SQL_SAFE_UPDATES = 1;
   
   select complain,ComplaintReceived from customer_churn
-  limit15;
+  limit 15;
   
  -- ➢ Create a new column named 'ChurnStatus' related to the status of  column churn
 select distinct churn from customer_churn;
@@ -311,7 +315,7 @@ where ComplaintReceived='yes';
 -- ➢  the preferred order category among customers who used more than 5 coupons.
 select * from customer_churn;
 select PreferredOrderCat ,count(*) as count from customer_churn 
-where CouponUsed=(select count(CouponUsed)>5 from customer_churn)
+where CouponUsed>5
 group by PreferredOrderCat;
 
 -- ➢  the top 3 preferred order categories with the highest average cashback amount.
@@ -333,7 +337,7 @@ select * from customer_churn;
 select
 case
     when WarehouseToHome<=5 then'Very close distance'
-     when WarehouseToHome<=10 then' close distance' 
+     when WarehouseToHome<=10 then 'close distance' 
       when WarehouseToHome<=15 then'moderate distance'
       else 'Far Distance'
 end as Distance_category,
@@ -343,10 +347,10 @@ group by Distance_category,ChurnStatus;
 -- ➢the customer’s order details who are married, live in City Tier-1, and their order counts are more than the average number of orders placed by all  customers.
 
 select * from customer_churn;
-select count(*) as customer_count from customer_churn
+select * from customer_churn
 where MaritalStatus='married' and
-CityTier=1
-having count(OrderCount)>avg(ordercount);
+CityTier=1 and
+OrderCount>(select avg(OrderCount) from customer_churn);
 
 -- Create a ‘customer_returns’ table in the ‘ecomm’ database and insert data 
 create table customer_returns(ReturnID int primary key,
@@ -368,22 +372,3 @@ select * from customer_churn;
 select * from  customer_churn as c inner join 	customer_returns as r
 on c.CustomerID=r.CustomerID
 where c.ChurnStatus='churned'and c.ComplaintReceived='yes';
- 
-
-
-
-  
-
-
-
-
-
-
- 
- 
-
-
-
-
-
-
